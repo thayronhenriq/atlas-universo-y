@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — As Fronteiras do Cosmo</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. TEMA: troque as cores aqui ===== */
+:root{
+  --fundo:#101632; --painel:#1a2247; --linha:#34407a;
+  --texto:#e8e6f4; --suave:#a5a9ce;
+  --ouro:#f2c14e; --ciano:#6fd6d0; --violeta:#c58cf0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fundo);color:var(--texto);font:16px/1.5 'Alegreya Sans',system-ui,sans-serif}
+h1,h2{font-family:'Marcellus',Georgia,serif;font-weight:400;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--painel);border:1px solid var(--linha);border-radius:6px;padding:8px 14px}
+button:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+
+/* ===== 2. LAYOUT E HUD ===== */
+.app{display:grid;grid-template:auto 1fr / 1fr 340px;height:100vh;height:100dvh}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px 16px;border-bottom:1px solid var(--linha)}
+header h1{font-size:1.25rem;margin-right:auto}
+progress{width:110px;height:8px;accent-color:var(--ouro);vertical-align:middle;margin-left:8px}
+
+/* ===== 3. MAPA ===== */
+#viewport{position:relative;overflow:hidden;touch-action:none;cursor:grab;
+  background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);
+  background-size:40px 40px}
+#viewport:active{cursor:grabbing}
+#mundo{position:absolute;left:0;top:0;width:1000px;height:750px;transform-origin:0 0}
+#mapa-img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;user-select:none}
+#mundo svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rota{stroke:#ffffff66;stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round}
+.rota.ativa{stroke:var(--ciano)}
+.nevoa{transition:opacity 1s;pointer-events:none}
+#coords{position:absolute;left:8px;top:8px;background:#000c;padding:6px 10px;border-radius:6px;user-select:text}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{min-width:42px;min-height:42px}
+
+/* ===== 4. PINS (um visual por estado) ===== */
+.pin{position:absolute;width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--ciano);font-size:1.2rem;
+  background:#1a2247d9;transform:translate(-50%,-50%) scale(var(--inv,1))}
+.pin span{position:absolute;top:100%;left:50%;translate:-50% 4px;white-space:nowrap;font-size:.8rem;background:#101632cc;color:var(--texto);padding:0 6px;border-radius:4px}
+.pin.disponivel{box-shadow:0 0 16px #6fd6d088}
+.pin.coletado{background:var(--ouro);border-color:var(--ouro);color:var(--fundo)}
+.pin.bloqueado{border-color:var(--suave);color:var(--suave);border-style:dashed}
+.pin.secreto{border-color:var(--violeta);color:var(--violeta);border-style:dotted;opacity:.85}
+.pin.selecionado{outline:3px solid var(--texto);outline-offset:4px}
+
+/* ===== 5. INSPECTOR E TOAST ===== */
+aside{background:var(--painel);border-left:1px solid var(--linha);padding:20px;overflow-y:auto}
+aside h2{font-size:1.5rem;margin-bottom:4px}
+aside p{margin:10px 0}
+.suave{color:var(--suave)}
+.bonus{border-top:1px solid var(--linha);margin-top:18px;padding-top:6px}
+.acao{width:100%;background:var(--ouro);border-color:var(--ouro);color:var(--fundo);font-weight:700}
+.acao:disabled{opacity:.55;cursor:default}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;width:max-content;max-width:90vw;
+  background:var(--texto);color:var(--fundo);padding:10px 18px;border-radius:6px;
+  opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+#toast.visivel{opacity:1}
+
+/* ===== 6. MOBILE: painel vai para baixo ===== */
+@media (max-width:760px){
+  .app{grid-template:auto 55vh auto / 1fr;height:auto}
+  aside{border-left:0;border-top:1px solid var(--linha);min-height:35vh}
+  .pin{width:32px;height:32px;font-size:.9rem}
+  .pin span{display:none;font-size:.75rem}
+  .pin.selecionado span{display:block}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Atlas — As Fronteiras do Cosmo</h1>
+    <div><span id="hud-regioes"></span><progress id="barra" aria-label="Exploração"></progress></div>
+    <div id="hud-xp"></div>
+    <div id="hud-bonus"></div>
+    <button id="resetar">Resetar progresso</button>
+  </header>
+
+  <main id="viewport">
+    <div id="mundo">
+      <img id="mapa-img" src="29912.jpg" alt="Mapa do Universo Y" draggable="false">
+      <svg viewBox="0 0 1000 750" aria-hidden="true">
+        <defs><radialGradient id="grad-nevoa">
+          <stop offset="35%" stop-color="#8d93c4" stop-opacity=".55"/>
+          <stop offset="100%" stop-color="#8d93c4" stop-opacity="0"/>
+        </radialGradient></defs>
+        <g id="rotas"></g>
+        <g id="nevoas"></g>
+      </svg>
+      <div id="pins"></div>
+    </div>
+    <div class="zoom">
+      <button id="mais" aria-label="Aproximar">+</button>
+      <button id="menos" aria-label="Afastar">−</button>
+      <button id="centro">Reset</button>
+    </div>
+  </main>
+
+  <aside id="painel" aria-live="polite"></aside>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== A. DADOS: Universo Y — As Fronteiras do Cosmo =====
+   x e y são porcentagens do mapa. requisitoId libera a região. */
+const REGIOES = [
+  // === CONTINENTE CENTRAL ===
+  { id:"metropole", nome:"Grande Metrópole", setor:"Continente Central — Capital", x:52.5, y:45, status:"desbloqueada",
+    resumo:"Núcleo urbano com mais de 1 milhão de habitantes e centro político do Universo Y. A eleição de Alan (22 anos, Tribo da Natureza) rompeu séculos de tradição das tribos da Magia e Inteligência.",
+    personagens:["Alan","Henry","Dhaylon"],
+    bonus:{ id:"b-metropole", titulo:"Selo da Nova Era", xp:60, dica:"Ponto de partida da jornada no Continente Central." } },
+  { id:"amazonica", nome:"Região Amazônica", setor:"Continente Central — Noroeste", x:43, y:33, status:"desbloqueada",
+    resumo:"Florestas encantadas, pântanos vivos e fauna mágica. Abriga o Instituto Tribal (academia protegida por barreiras) e portais antigos escondidos na mata.",
+    personagens:["Henry","Lysandra","Zarek Ironclaw","Riven Stormrider","Jace Nightfire","Lior Dawnstar","Sam Frostborn","Aiden Thornblade","Dhaylon"],
+    bonus:{ id:"b-amazonica", titulo:"Insígnia do Instituto Tribal", xp:75, dica:"Visite a academia cercada pela floresta ao norte da capital." } },
+  { id:"gelida", nome:"Região Gélida", setor:"Continente Central — Sudoeste", x:42, y:55, status:"bloqueada", requisitoId:"metropole",
+    resumo:"Terra de neve eterna, cavernas cristalinas, dragões de gelo e lobos árticos. Lar de membros adaptados das tribos do Sobrenatural e da Força.",
+    personagens:["Zarek Ironclaw","Lior Dawnstar"],
+    bonus:{ id:"b-gelida", titulo:"Cristal Ártico", xp:80, dica:"Colete o Selo da Nova Era na Grande Metrópole." } },
+  { id:"desertica", nome:"Região Desértica", setor:"Continente Central — Leste/Nordeste", x:63, y:40, status:"bloqueada", requisitoId:"metropole",
+    resumo:"Dunas douradas, oásis mágicos e tempestades de areia. Base de operações da Tribo da Tecnologia, que alimenta invenções com energia solar e mágica.",
+    personagens:["Aiden Thornblade"],
+    bonus:{ id:"b-desertica", titulo:"Núcleo Solar-Arcano", xp:80, dica:"Colete o Selo da Nova Era na Grande Metrópole." } },
+  { id:"tropical", nome:"Região Tropical", setor:"Continente Central — Sudeste", x:59.5, y:55, status:"desbloqueada",
+    resumo:"Praias exuberantes, montanhas cobertas de mata e vilas mágicas que ligam o continente à Ilha Independente.",
+    personagens:["Alan","Riven Stormrider"],
+    bonus:{ id:"b-tropical", titulo:"Canto dos Elementos", xp:70, dica:"Siga para a costa sul do Continente Central." } },
+
+  // === ILHA INDEPENDENTE (PRÓXIMA AO SUL) ===
+  { id:"ilha-indep", nome:"Ilha Independente", setor:"Lago do Sudeste — Democracia Direta", x:67.5, y:62, status:"bloqueada", requisitoId:"tropical",
+    resumo:"Mais de 200 mil habitantes sob democracia direta. Famosa pela música, dança e festivais que celebram a conexão com o Cosmo.",
+    personagens:["Alan","Thael"],
+    bonus:{ id:"b-indep", titulo:"Partitura do Cosmo", xp:95, dica:"Colete o Canto dos Elementos na Região Tropical." } },
+
+  // === AS 7 ILHAS TRIBAIS (CÍRCULO MÁGICO) ===
+  { id:"tribo-inteligencia", nome:"Tribo da Inteligência", setor:"Ilha Tribal — Norte", x:68, y:10.5, status:"bloqueada", requisitoId:"amazonica",
+    resumo:"Ilha flutuante no céu conectada por portais, repleta de bibliotecas e laboratórios gigantes.",
+    personagens:["Sam Frostborn"],
+    bonus:{ id:"b-int", titulo:"Tomo de Sam Frostborn", xp:100, dica:"Desbloqueie os portais no Instituto Tribal (Região Amazônica)." } },
+  { id:"tribo-magia", nome:"Tribo da Magia", setor:"Ilha Tribal — Nordeste", x:84, y:27.5, status:"bloqueada", requisitoId:"amazonica",
+    resumo:"Florestas encantadas e lagos luminosos governados por um círculo de magos anciões.",
+    personagens:["Jace Nightfire","Lysandra"],
+    bonus:{ id:"b-magia", titulo:"Runa Viva", xp:100, dica:"Avance a partir do Instituto Tribal." } },
+  { id:"tribo-forca", nome:"Tribo da Força", setor:"Ilha Tribal — Leste", x:88, y:53.5, status:"bloqueada", requisitoId:"gelida",
+    resumo:"Ilha montanhosa com fortalezas e campos de treinamento, governada por um conselho de guerreiros.",
+    personagens:["Zarek Ironclaw"],
+    bonus:{ id:"b-forca", titulo:"Brasão de Ferro", xp:110, dica:"Atravesse a Região Gélida." } },
+  { id:"tribo-dragao", nome:"Descendentes do Dragão", setor:"Ilha Tribal — Sul", x:59, y:90, status:"secreta", requisitoId:"ilha-indep",
+    resumo:"A ilha mais antiga e misteriosa, lar dos descendentes diretos de Yin e Yang. Guarda ruínas sobre os dragões laranja e azul.",
+    personagens:["Dhaylon","Yalanah","Logan","Jhondaryn"],
+    bonus:{ id:"b-dragao", titulo:"Marca dos Dragões", xp:160, dica:"A Partitura do Cosmo na Ilha Independente revela a passagem." } },
+  { id:"tribo-natureza", nome:"Tribo da Natureza", setor:"Ilha Tribal — Sudeste", x:80.5, y:81, status:"bloqueada", requisitoId:"tropical",
+    resumo:"Florestas tropicais e cachoeiras. Terra natal de Alan, com conexão profunda aos elementos naturais.",
+    personagens:["Alan","Riven Stormrider"],
+    bonus:{ id:"b-nat", titulo:"Semente Ancestral", xp:100, dica:"Siga as rotas marítimas da Região Tropical." } },
+  { id:"tribo-tecnologia", nome:"Tribo da Tecnologia", setor:"Ilha Tribal — Sudoeste", x:30, y:80, status:"bloqueada", requisitoId:"desertica",
+    resumo:"Luzes neon, torres que capturam energia mágica e robôs arcanos circulando pelas ruas.",
+    personagens:["Aiden Thornblade"],
+    bonus:{ id:"b-tec", titulo:"Circuito Arcano", xp:110, dica:"Obtenha o Núcleo Solar-Arcano na Região Desértica." } },
+  { id:"tribo-sobrenatural", nome:"Tribo do Sobrenatural", setor:"Ilha Tribal — Oeste", x:17.5, y:61, status:"bloqueada", requisitoId:"gelida",
+    resumo:"Envolta em neblina eterna, onde vampiros, lobisomens e metamorfos coexistem em uma cidade de cristal escuro.",
+    personagens:["Lior Dawnstar"],
+    bonus:{ id:"b-sob", titulo:"Fragmento de Cristal Escuro", xp:110, dica:"As trilhas da Região Gélida levam à neblina." } },
+
+  // === OUTROS CONTINENTES (EXTREMOS) ===
+  { id:"cont-vulcanico", nome:"Continente Vulcânico", setor:"Extremo Noroeste", x:11, y:7, status:"secreta", requisitoId:"tribo-magia",
+    resumo:"Vulcões ativos, rios de lava e magia volátil. Refúgio de exilados e lar de segredos sobre o Vazio.",
+    personagens:["Thael"],
+    bonus:{ id:"b-vulc", titulo:"Espiral do Vazio", xp:180, dica:"A Runa Viva da Tribo da Magia estabiliza a travessia." } },
+  { id:"cont-gelido", nome:"Continente Gélido", setor:"Extremo Sudoeste", x:7, y:91, status:"secreta", requisitoId:"tribo-dragao",
+    resumo:"Totalmente congelado e habitado por seres antigos. Esconde pistas sobre a origem das Sombras.",
+    personagens:["Henry","Dhaylon","Thael"],
+    bonus:{ id:"b-cgel", titulo:"Eco das Sombras", xp:200, dica:"Apenas a Marca dos Dragões abre o caminho para o Continente Gélido." } }
+];
+const ROTAS = [
+  // Continente Central
+  ["metropole","amazonica"],["metropole","gelida"],["metropole","desertica"],["metropole","tropical"],["tropical","ilha-indep"],
+  // Ligações com as 7 Ilhas Tribais
+  ["amazonica","tribo-inteligencia"],["amazonica","tribo-magia"],["gelida","tribo-forca"],["gelida","tribo-sobrenatural"],
+  ["desertica","tribo-tecnologia"],["tropical","tribo-natureza"],["ilha-indep","tribo-dragao"],
+  // Anel entre as 7 ilhas (na ordem em que aparecem no mapa)
+  ["tribo-inteligencia","tribo-magia"],["tribo-magia","tribo-forca"],["tribo-forca","tribo-natureza"],["tribo-natureza","tribo-dragao"],
+  ["tribo-dragao","tribo-tecnologia"],["tribo-tecnologia","tribo-sobrenatural"],["tribo-sobrenatural","tribo-inteligencia"],
+  // Extremos
+  ["tribo-magia","cont-vulcanico"],["tribo-inteligencia","cont-vulcanico"],["tribo-dragao","cont-gelido"],["tribo-natureza","cont-gelido"]
+];
+
+/* ===== B. ESTADO E PERSISTÊNCIA (troque aqui para Firebase) ===== */
+const LARGURA = 1000;
+let ALTURA = 750;            // recalculada pela proporção da imagem
+const CHAVE = "atlas-progresso-v1";
+function carregar(){
+  try{
+    const salvo = JSON.parse(localStorage.getItem(CHAVE));
+    return new Set(Array.isArray(salvo) ? salvo : []);
+  }catch{ return new Set(); }
+}
+function salvar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify([...coletados])); }
+  catch{ avisar("Não foi possível salvar o progresso neste navegador."); }
+}
+let coletados = carregar();   // ids de regiões com bônus coletado
+let selecionado = null;
+
+const $ = id => document.getElementById(id);
+const porId = id => REGIOES.find(r => r.id === id);
+const aberta = r => r.status === "desbloqueada" || coletados.has(r.requisitoId);
+const estado = r => coletados.has(r.id) ? "coletado" : aberta(r) ? "disponivel"
+  : r.status === "secreta" ? "secreto" : "bloqueado";
+const ICONES = { disponivel:"✦", coletado:"✓", bloqueado:"🔒", secreto:"?" };
+const nomeVisivel = r => estado(r) === "secreto" ? "???" : r.nome;
+
+/* ===== C. RENDERIZAÇÃO ===== */
+function criarPins(){
+  REGIOES.forEach(r => {
+    const b = document.createElement("button");
+    b.id = "pin-" + r.id;
+    b.style.left = r.x + "%";
+    b.style.top = r.y + "%";
+    b.onclick = () => { selecionado = r.id; render(); };
+    $("pins").append(b);
+  });
+}
+const px = r => r.x / 100 * LARGURA;
+const py = r => r.y / 100 * ALTURA;
+function render(){
+  REGIOES.forEach(r => {
+    const b = $("pin-" + r.id), e = estado(r);
+    b.className = `pin ${e}${selecionado === r.id ? " selecionado" : ""}`;
+    b.innerHTML = `${ICONES[e]}<span>${nomeVisivel(r)}</span>`;
+    b.setAttribute("aria-label", `${nomeVisivel(r)}: ${e}`);
+  });
+  $("rotas").innerHTML = ROTAS.map(([a,b]) => {
+    const p = porId(a), q = porId(b);
+    return `<line class="rota ${aberta(p) && aberta(q) ? "ativa" : ""}" x1="${px(p)}" y1="${py(p)}" x2="${px(q)}" y2="${py(q)}"/>`;
+  }).join("");
+  $("nevoas").innerHTML = REGIOES.filter(r => !aberta(r))
+    .map(r => `<circle class="nevoa" cx="${px(r)}" cy="${py(r)}" r="${LARGURA * .055}" fill="url(#grad-nevoa)"/>`).join("");
+
+  const abertas = REGIOES.filter(aberta).length;
+  const xp = REGIOES.filter(r => coletados.has(r.id)).reduce((s,r) => s + r.bonus.xp, 0);
+  $("hud-regioes").textContent = `${abertas}/${REGIOES.length} regiões`;
+  $("barra").max = REGIOES.length;
+  $("barra").value = abertas;
+  $("hud-xp").textContent = `${xp} XP`;
+  $("hud-bonus").textContent = `${REGIOES.filter(r => coletados.has(r.id)).length} bônus`;
+  renderPainel();
+}
+function renderPainel(){
+  const r = porId(selecionado), p = $("painel");
+  if(!r){
+    p.innerHTML = `<h2>Escolha um ponto</h2><p class="suave">Toque em um marcador do mapa. Arraste para navegar e colete bônus para revelar novas regiões.</p>`;
+    return;
+  }
+  if(!aberta(r)){
+    p.innerHTML = `<h2>${r.status === "secreta" ? "Sinal desconhecido" : r.nome}</h2>
+      <p class="suave">Região ainda inacessível.</p><p>Dica: ${r.bonus.dica}</p>`;
+    return;
+  }
+  const feito = coletados.has(r.id);
+  p.innerHTML = `<h2>${r.nome}</h2><p class="suave">${r.setor}</p><p>${r.resumo}</p>
+    <p><strong>Personagens:</strong> ${r.personagens.join(", ")}</p>
+    <div class="bonus"><p><strong>${r.bonus.titulo}</strong>, ${r.bonus.xp} XP</p>
+    <button class="acao" id="coletar" ${feito ? "disabled" : ""}>${feito ? "Bônus coletado" : "Coletar Bônus"}</button></div>`;
+  $("coletar").onclick = () => coletar(r);
+}
+
+/* ===== D. JOGO ===== */
+function coletar(r){
+  if(coletados.has(r.id) || !aberta(r)) return;
+  const novas = REGIOES.filter(x => x.requisitoId === r.id && !aberta(x));
+  coletados.add(r.id);
+  avisar(`+${r.bonus.xp} XP: ${r.bonus.titulo}` + (novas.length ? `. Desbloqueado: ${novas.map(n => n.nome).join(", ")}!` : ""));
+  salvar();
+  render();
+}
+let timerToast;
+function avisar(msg){
+  $("toast").textContent = msg;
+  $("toast").classList.add("visivel");
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => $("toast").classList.remove("visivel"), 3000);
+}
+let timerReset;
+$("resetar").onclick = e => {
+  const botao = e.currentTarget;
+  clearTimeout(timerReset);
+  const restaurar = () => { delete botao.dataset.confirmar; botao.textContent = "Resetar progresso"; };
+  if(!botao.dataset.confirmar){          // 1º clique pede confirmação
+    botao.dataset.confirmar = "1";
+    botao.textContent = "Clique de novo para apagar";
+    timerReset = setTimeout(restaurar, 3000);
+    return;
+  }
+  restaurar();
+  coletados.clear();
+  selecionado = null;
+  salvar();
+  render();
+};
+
+/* ===== E. ZOOM E PAN ===== */
+const vp = $("viewport"), mundo = $("mundo");
+let zoom = 1, panX = 0, panY = 0, arraste = null;
+
+function aplicarCamera(){
+  const escala = Math.min(vp.clientWidth / LARGURA, vp.clientHeight / ALTURA) * zoom;
+  // o centro da tela nunca sai de cima do mapa
+  const limX = LARGURA * escala / 2, limY = ALTURA * escala / 2;
+  panX = Math.max(-limX, Math.min(limX, panX));
+  panY = Math.max(-limY, Math.min(limY, panY));
+  const x = (vp.clientWidth - LARGURA * escala) / 2 + panX;
+  const y = (vp.clientHeight - ALTURA * escala) / 2 + panY;
+  mundo.style.transform = `translate(${x}px,${y}px) scale(${escala})`;
+  mundo.style.setProperty("--inv", 1 / escala);  // pins mantêm o tamanho
+}
+function mudarZoom(fator){
+  const novo = Math.min(4, Math.max(1, zoom * fator));
+  panX *= novo / zoom;   // mantém o centro da tela no lugar
+  panY *= novo / zoom;
+  zoom = novo;
+  aplicarCamera();
+}
+$("mais").onclick = () => mudarZoom(1.3);
+$("menos").onclick = () => mudarZoom(1 / 1.3);
+$("centro").onclick = () => { zoom = 1; panX = panY = 0; aplicarCamera(); };
+vp.addEventListener("wheel", e => { e.preventDefault(); mudarZoom(e.deltaY < 0 ? 1.1 : 1 / 1.1); }, { passive:false });
+
+vp.addEventListener("pointerdown", e => {
+  if(e.target.closest("button")) return;   // não arrasta ao clicar em botões
+  arraste = { x:e.clientX - panX, y:e.clientY - panY };
+  vp.setPointerCapture(e.pointerId);
+});
+vp.addEventListener("pointermove", e => {
+  if(!arraste) return;
+  panX = e.clientX - arraste.x;
+  panY = e.clientY - arraste.y;
+  aplicarCamera();
+});
+["pointerup","pointercancel"].forEach(t => vp.addEventListener(t, () => arraste = null));
+new ResizeObserver(aplicarCamera).observe(vp);
+
+/* ===== F. INÍCIO ===== */
+const img = $("mapa-img");
+function ajustarMundo(){
+  if(img.naturalWidth) ALTURA = LARGURA * img.naturalHeight / img.naturalWidth;
+  mundo.style.height = ALTURA + "px";
+  mundo.querySelector("svg").setAttribute("viewBox", `0 0 ${LARGURA} ${ALTURA}`);
+  aplicarCamera();
+  render();
+}
+criarPins();
+ajustarMundo();
+img.addEventListener("load", ajustarMundo);
+const faltaImagem = () => avisar("Imagem não encontrada: coloque 29912.jpg na mesma pasta do index.html.");
+img.addEventListener("error", faltaImagem);
+if(img.complete && !img.naturalWidth) faltaImagem();
+
+/* ===== G. CALIBRAÇÃO: abra com index.html?debug=1 ===== */
+if(new URLSearchParams(location.search).get("debug") === "1"){
+  const caixa = document.createElement("output");
+  caixa.id = "coords";
+  caixa.textContent = "Clique no mapa para ver x, y";
+  vp.append(caixa);
+  let inicio = null;
+  vp.addEventListener("pointerdown", e => inicio = { x:e.clientX, y:e.clientY });
+  vp.addEventListener("pointerup", e => {
+    if(!inicio || e.target.closest(".zoom, #coords")) return;
+    if(Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 6) return;  // foi arraste
+    const m = mundo.getBoundingClientRect();
+    const x = ((e.clientX - m.left) / m.width * 100).toFixed(1);
+    const y = ((e.clientY - m.top) / m.height * 100).toFixed(1);
+    caixa.textContent = `x:${x}, y:${y}`;
+    console.log(caixa.textContent);
+  });
+}
+</script>
+</body>
+</html>
