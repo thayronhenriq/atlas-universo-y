@@ -58,6 +58,60 @@ progress{width:110px;height:8px;accent-color:var(--ouro);vertical-align:middle;m
 .pin.secreto{--cor-pin:var(--violeta);color:var(--violeta);border-style:dotted;background:rgba(16,22,50,.76);opacity:.85}
 .pin.selecionado{outline:3px solid #fff;outline-offset:4px;z-index:4}
 
+
+.btn-reliquias{display:inline-flex;align-items:center;gap:6px;background:rgba(242,193,78,.14);border-color:var(--ouro);color:var(--ouro);font-weight:700}
+.btn-reliquias:hover{background:rgba(242,193,78,.24)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(6,10,24,.78);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal-backdrop.aberto{display:flex}
+.modal-reliquias{width:min(860px,100%);max-height:86dvh;background:var(--painel);border:1px solid var(--linha);
+  border-radius:12px;display:grid;grid-template-rows:auto 1fr;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.modal-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--linha)}
+.modal-topo h2{font-size:1.35rem}
+.modal-meta{color:var(--suave);font-size:.95rem;margin-top:2px}
+.modal-corpo{padding:20px;overflow-y:auto}
+.reliquias-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.carta-reliquia{border:1px solid var(--linha);border-radius:10px;padding:14px;background:rgba(16,22,50,.65);
+  display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .2s}
+.carta-reliquia.coletada{border-color:var(--ouro);background:linear-gradient(180deg,rgba(242,193,78,.14),rgba(16,22,50,.85))}
+.carta-reliquia.bloqueada{opacity:.62;border-style:dashed}
+.carta-topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.carta-icone{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--cor-reliquia,var(--suave));color:var(--cor-reliquia,var(--suave));background:rgba(10,15,32,.8)}
+.carta-icone svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.badge-status{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--linha);color:var(--suave)}
+.carta-reliquia.coletada .badge-status{border-color:var(--ouro);color:var(--ouro)}
+.carta-titulo{font-family:'Marcellus',Georgia,serif;font-size:1.08rem}
+.carta-origem{font-size:.86rem;color:var(--suave)}
+.carta-rodape{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--ouro);padding-top:6px;border-top:1px solid rgba(255,255,255,.07)}
+.btn-ir{padding:4px 10px;font-size:.82rem}
+
+
+.btn-visitar{width:100%;margin-top:8px;background:rgba(111,214,208,.12);border-color:var(--ciano);color:var(--ciano);font-weight:700}
+.btn-visitar:hover{background:rgba(111,214,208,.22)}
+.modal-visita{width:min(820px,100%);max-height:88dvh;background:var(--painel);border:1px solid var(--linha);
+  border-radius:12px;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.68)}
+.visita-tabs{display:flex;gap:6px;padding:10px 20px;border-bottom:1px solid var(--linha);background:rgba(16,22,50,.45);flex-wrap:wrap}
+.tab-btn{padding:6px 12px;font-size:.9rem;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--suave)}
+.tab-btn.ativa{background:rgba(111,214,208,.15);border-color:var(--ciano);color:var(--ciano);font-weight:700}
+.visita-hero{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--linha);min-height:220px;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:18px;
+  background:radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--cor-visita, var(--ciano)) 38%, transparent), transparent 60%),
+             linear-gradient(160deg,#0f1633,#1b2652)}
+.visita-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88}
+.visita-hero-overlay{position:relative;z-index:1;background:linear-gradient(180deg,transparent,rgba(8,12,26,.88));margin:-18px;padding:24px 18px 16px}
+.visita-hero-legenda{font-size:.88rem;color:var(--texto);text-shadow:0 1px 4px #000}
+.visita-hero-dica{font-size:.8rem;color:var(--suave);margin-top:4px}
+.visita-lista{display:grid;gap:10px;margin-top:12px}
+.visita-card{border:1px solid var(--linha);border-radius:8px;padding:12px;background:rgba(16,22,50,.6)}
+.visita-card strong{color:var(--ouro)}
+.pers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pers-card{border:1px solid var(--linha);border-radius:8px;padding:10px 12px;background:rgba(16,22,50,.65)}
+.diario-area{width:100%;min-height:170px;resize:vertical;border-radius:8px;border:1px solid var(--linha);
+  background:rgba(10,15,32,.85);color:var(--texto);font:inherit;padding:12px;margin-top:8px}
+.diario-area:focus{outline:2px solid var(--ciano);border-color:var(--ciano)}
+.diario-status{font-size:.82rem;color:var(--ciano);margin-top:6px;min-height:1.2em}
+
 /* ===== 5. INSPECTOR E TOAST ===== */
 aside{background:var(--painel);border-left:1px solid var(--linha);padding:20px;overflow-y:auto}
 aside h2{font-size:1.5rem;margin-bottom:4px}
@@ -93,12 +147,13 @@ aside p{margin:10px 0}
     <div><span id="hud-regioes"></span><progress id="barra" aria-label="Exploração"></progress></div>
     <div id="hud-xp"></div>
     <div id="hud-bonus"></div>
+    <button id="abrir-reliquias" class="btn-reliquias">Relíquias <span id="hud-reliquias-badge">0/15</span></button>
     <button id="resetar">Resetar progresso</button>
   </header>
 
   <main id="viewport">
     <div id="mundo">
-      <img id="mapa-img" src="mapa-expandido.jpeg" alt="Mapa do Universo Y">
+      <img id="mapa-img" src="mapa-expandido.jpg" alt="Mapa do Universo Y">
       <svg viewBox="0 0 1000 700" aria-hidden="true">
         <defs><radialGradient id="grad-nevoa">
           <stop offset="35%" stop-color="#2a3a4c" stop-opacity=".55"/>
@@ -117,6 +172,36 @@ aside p{margin:10px 0}
   </main>
 
   <aside id="painel" aria-live="polite"></aside>
+</div>
+<div id="modal-reliquias" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-reliquias">
+  <div class="modal-reliquias">
+    <div class="modal-topo">
+      <div>
+        <h2 id="titulo-reliquias">Inventário de Relíquias</h2>
+        <div id="reliquias-resumo" class="modal-meta"></div>
+      </div>
+      <button id="fechar-reliquias" aria-label="Fechar inventário">Fechar</button>
+    </div>
+    <div id="lista-reliquias" class="modal-corpo"></div>
+  </div>
+</div>
+<div id="modal-visita" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-visita">
+  <div class="modal-visita">
+    <div class="modal-topo">
+      <div>
+        <h2 id="titulo-visita">Região</h2>
+        <div id="visita-subtitulo" class="modal-meta"></div>
+      </div>
+      <button id="fechar-visita" aria-label="Fechar visita">Fechar</button>
+    </div>
+    <div class="visita-tabs" role="tablist">
+      <button class="tab-btn ativa" data-aba="vista" role="tab">Vista & Galeria</button>
+      <button class="tab-btn" data-aba="dossie" role="tab">Dossiê</button>
+      <button class="tab-btn" data-aba="personagens" role="tab">Personagens</button>
+      <button class="tab-btn" data-aba="diario" role="tab">Diário de bordo</button>
+    </div>
+    <div id="conteudo-visita" class="modal-corpo"></div>
+  </div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -301,6 +386,7 @@ function render(){
   $("barra").value = abertas;
   $("hud-xp").textContent = `${xp} XP`;
   $("hud-bonus").textContent = `${REGIOES.filter(r => coletados.has(r.id)).length} bônus`;
+  if(modalReliquias && modalReliquias.classList.contains("aberto")) renderReliquias();
   renderPainel();
 }
 function renderPainel(){
@@ -318,8 +404,10 @@ function renderPainel(){
   p.innerHTML = `<h2>${r.nome}</h2><p class="suave">${r.setor}</p><p>${r.resumo}</p>
     <p><strong>Personagens:</strong> ${r.personagens.join(", ")}</p>
     <div class="bonus"><p><strong>${r.bonus.titulo}</strong>, ${r.bonus.xp} XP</p>
-    <button class="acao" id="coletar" ${feito ? "disabled" : ""}>${feito ? "Bônus coletado" : "Coletar Bônus"}</button></div>`;
+    <button class="acao" id="coletar" ${feito ? "disabled" : ""}>${feito ? "Bônus coletado" : "Coletar Bônus"}</button>
+    <button class="btn-visitar" id="visitar">Visitar localização</button></div>`;
   $("coletar").onclick = () => coletar(r);
+  $("visitar").onclick = () => abrirModalVisita(r.id);
 }
 
 /* ===== D. JOGO ===== */
@@ -409,6 +497,154 @@ if(new URLSearchParams(location.search).has("debug")){
     avisar(`Coordenada: x=${x}, y=${y}`);
   });
 }
+
+
+/* ===== H. INVENTÁRIO DE RELÍQUIAS ===== */
+const modalReliquias = $("modal-reliquias");
+function renderReliquias(){
+  const total = REGIOES.length;
+  const feitas = REGIOES.filter(r => coletados.has(r.id)).length;
+  const xpTotal = REGIOES.filter(r => coletados.has(r.id)).reduce((s, r) => s + r.bonus.xp, 0);
+  $("hud-reliquias-badge").textContent = `${feitas}/${total}`;
+  $("reliquias-resumo").textContent = `${feitas} de ${total} relíquias coletadas · ${xpTotal} XP acumulados`;
+
+  $("lista-reliquias").innerHTML = `<div class="reliquias-grid">${REGIOES.map(r => {
+    const tem = coletados.has(r.id);
+    const podeVer = aberta(r) || tem;
+    const sim = tem ? r.icone : (r.status === "secreta" && !aberta(r) ? "interrogacao" : "cadeado");
+    const titulo = tem ? r.bonus.titulo : (r.status === "secreta" && !aberta(r) ? "Relíquia Oculta" : `${r.bonus.titulo} (Bloqueada)`);
+    const origem = tem ? `${r.nome} · ${r.setor}` : (podeVer ? `Disponível em ${r.nome}` : `Dica: ${r.bonus.dica}`);
+    return `<article class="carta-reliquia ${tem ? "coletada" : "bloqueada"}" style="--cor-reliquia:${tem ? "var(--ouro)" : r.cor}">
+      <div class="carta-topo">
+        <div class="carta-icone">${iconeSvg(sim)}</div>
+        <span class="badge-status">${tem ? "Coletada" : (podeVer ? "Disponível" : "Bloqueada")}</span>
+      </div>
+      <div class="carta-titulo">${titulo}</div>
+      <div class="carta-origem">${origem}</div>
+      <div class="carta-rodape">
+        <span>+${r.bonus.xp} XP</span>
+        <button class="btn-ir" data-ir="${r.id}">Ver no mapa</button>
+      </div>
+    </article>`;
+  }).join("")}</div>`;
+
+  $("lista-reliquias").querySelectorAll("[data-ir]").forEach(btn => {
+    btn.onclick = () => {
+      selecionado = btn.dataset.ir;
+      fecharModalReliquias();
+      render();
+    };
+  });
+}
+function abrirModalReliquias(){
+  renderReliquias();
+  modalReliquias.classList.add("aberto");
+}
+function fecharModalReliquias(){
+  modalReliquias.classList.remove("aberto");
+}
+$("abrir-reliquias").onclick = abrirModalReliquias;
+$("fechar-reliquias").onclick = fecharModalReliquias;
+modalReliquias.addEventListener("click", e => {
+  if(e.target === modalReliquias) fecharModalReliquias();
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && modalReliquias.classList.contains("aberto")) fecharModalReliquias();
+});
+
+
+/* ===== I. VISITAR LOCALIZAÇÃO (Galeria, Dossiê, Personagens, Diário) ===== */
+const CHAVE_DIARIO = "atlas-diario-v1";
+const modalVisita = $("modal-visita");
+let visitaId = null;
+let abaVisita = "vista";
+
+function carregarDiario(){
+  try{ return JSON.parse(localStorage.getItem(CHAVE_DIARIO)) || {}; }
+  catch{ return {}; }
+}
+function salvarNota(id, texto){
+  try{
+    const notas = carregarDiario();
+    notas[id] = texto;
+    localStorage.setItem(CHAVE_DIARIO, JSON.stringify(notas));
+    return true;
+  }catch{ return false; }
+}
+function renderVisita(){
+  const r = porId(visitaId);
+  if(!r) return;
+  $("titulo-visita").textContent = r.nome;
+  $("visita-subtitulo").textContent = `${r.setor} · ${coletados.has(r.id) ? "Relíquia coletada" : "Disponível para exploração"}`;
+  modalVisita.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("ativa", btn.dataset.aba === abaVisita);
+  });
+
+  const c = $("conteudo-visita");
+  if(abaVisita === "vista"){
+    const srcImg = r.imagem ? `<img src="${r.imagem}" alt="Vista de ${r.nome}">` : "";
+    const dicaImg = r.imagem
+      ? `Imagem local: ${r.imagem}`
+      : `Para adicionar arte própria aqui, salve uma imagem em assets/regioes/${r.id}.jpg e inclua imagem:"assets/regioes/${r.id}.jpg" no objeto da região.`;
+    c.innerHTML = `<div class="visita-hero" style="--cor-visita:${r.cor}">
+      ${srcImg}
+      <div class="visita-hero-overlay">
+        <div class="visita-hero-legenda">${r.resumo}</div>
+        <div class="visita-hero-dica">${dicaImg}</div>
+      </div>
+    </div>
+    <div class="visita-lista">
+      <div class="visita-card"><strong>Relíquia local:</strong> ${r.bonus.titulo} (+${r.bonus.xp} XP)</div>
+      <div class="visita-card"><strong>Status:</strong> ${coletados.has(r.id) ? "Bônus já coletado e registrado no Inventário." : "Bônus ainda disponível nesta região."}</div>
+    </div>`;
+  } else if(abaVisita === "dossie"){
+    const prox = REGIOES.filter(x => x.requisitoId === r.id).map(x => x.nome);
+    c.innerHTML = `<div class="visita-lista">
+      <div class="visita-card"><strong>Setor:</strong> ${r.setor}</div>
+      <div class="visita-card"><strong>Visão geral:</strong> ${r.resumo}</div>
+      <div class="visita-card"><strong>Pista / Acesso:</strong> ${r.bonus.dica}</div>
+      <div class="visita-card"><strong>Desbloqueia:</strong> ${prox.length ? prox.join(", ") : "Nenhuma região adicional (ponto final desta rota)."}</div>
+    </div>`;
+  } else if(abaVisita === "personagens"){
+    c.innerHTML = r.personagens.length
+      ? `<div class="pers-grid">${r.personagens.map(nome => `<div class="pers-card"><strong>${nome}</strong><div class="suave" style="font-size:.82rem;margin-top:2px">Ligado(a) a ${r.nome}</div></div>`).join("")}</div>`
+      : `<p class="suave">Nenhum personagem cadastrado para esta região.</p>`;
+  } else if(abaVisita === "diario"){
+    const nota = carregarDiario()[r.id] || "";
+    c.innerHTML = `<p class="suave">Suas anotações de cena e worldbuilding para <strong>${r.nome}</strong> ficam salvas neste navegador.</p>
+      <textarea id="campo-diario" class="diario-area" placeholder="Escreva ideias de cenas, descrições, diálogos ou lembretes desta região..."></textarea>
+      <div id="diario-status" class="diario-status"></div>`;
+    const area = $("campo-diario");
+    area.value = nota;
+    let t;
+    area.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const ok = salvarNota(r.id, area.value);
+        $("diario-status").textContent = ok ? "Anotação salva automaticamente." : "Não foi possível salvar neste navegador.";
+      }, 250);
+    });
+  }
+}
+function abrirModalVisita(id){
+  visitaId = id;
+  abaVisita = "vista";
+  renderVisita();
+  modalVisita.classList.add("aberto");
+}
+function fecharModalVisita(){
+  modalVisita.classList.remove("aberto");
+}
+modalVisita.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => { abaVisita = btn.dataset.aba; renderVisita(); };
+});
+$("fechar-visita").onclick = fecharModalVisita;
+modalVisita.addEventListener("click", e => {
+  if(e.target === modalVisita) fecharModalVisita();
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && modalVisita.classList.contains("aberto")) fecharModalVisita();
+});
 
 /* ===== G. INÍCIO ===== */
 criarPins();
