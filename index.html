@@ -101,7 +101,17 @@ progress{width:110px;height:8px;accent-color:var(--ouro);vertical-align:middle;m
 .visita-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88}
 .visita-hero-overlay{position:relative;z-index:1;background:linear-gradient(180deg,transparent,rgba(8,12,26,.88));margin:-18px;padding:24px 18px 16px}
 .visita-hero-legenda{font-size:.88rem;color:var(--texto);text-shadow:0 1px 4px #000}
-.visita-hero-dica{font-size:.8rem;color:var(--suave);margin-top:4px}
+.visita-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-ampliar{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:.88rem;
+  background:rgba(16,22,50,.85);border-color:var(--ciano);color:var(--ciano);font-weight:700}
+.btn-ampliar:hover{background:rgba(111,214,208,.2)}
+.lightbox-backdrop{position:fixed;inset:0;background:rgba(4,7,18,.95);backdrop-filter:blur(6px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;z-index:40}
+.lightbox-backdrop.aberto{display:flex}
+.lightbox-topo{width:min(1100px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lightbox-titulo{font-family:'Marcellus',Georgia,serif;font-size:1.2rem;color:var(--texto)}
+.lightbox-img{max-width:min(1100px,100%);max-height:80dvh;object-fit:contain;border-radius:10px;
+  border:1px solid var(--linha);box-shadow:0 24px 70px rgba(0,0,0,.85)}
 .visita-lista{display:grid;gap:10px;margin-top:12px}
 .visita-card{border:1px solid var(--linha);border-radius:8px;padding:12px;background:rgba(16,22,50,.6)}
 .visita-card strong{color:var(--ouro)}
@@ -202,6 +212,13 @@ aside p{margin:10px 0}
     </div>
     <div id="conteudo-visita" class="modal-corpo"></div>
   </div>
+</div>
+<div id="modal-lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-titulo">
+  <div class="lightbox-topo">
+    <div id="lightbox-titulo" class="lightbox-titulo"></div>
+    <button id="fechar-lightbox" aria-label="Fechar imagem ampliada">Fechar</button>
+  </div>
+  <img id="lightbox-img" class="lightbox-img" alt="">
 </div>
 <div id="toast" role="status"></div>
 
@@ -598,20 +615,22 @@ function renderVisita(){
   const c = $("conteudo-visita");
   if(abaVisita === "vista"){
     const srcImg = r.imagem ? `<img src="${r.imagem}" alt="Vista de ${r.nome}">` : "";
-    const dicaImg = r.imagem
-      ? `Imagem local: ${r.imagem}`
-      : `Para adicionar arte própria aqui, salve uma imagem em assets/regioes/${r.id}.jpg e inclua imagem:"assets/regioes/${r.id}.jpg" no objeto da região.`;
+    const btnAmpliar = r.imagem
+      ? `<div class="visita-acoes"><button type="button" class="btn-ampliar" id="ampliar-imagem">Ver imagem maior (sem texto)</button></div>`
+      : "";
     c.innerHTML = `<div class="visita-hero" style="--cor-visita:${r.cor}">
       ${srcImg}
       <div class="visita-hero-overlay">
         <div class="visita-hero-legenda">${r.resumo}</div>
-        <div class="visita-hero-dica">${dicaImg}</div>
       </div>
     </div>
+    ${btnAmpliar}
     <div class="visita-lista">
       <div class="visita-card"><strong>Relíquia local:</strong> ${r.bonus.titulo} (+${r.bonus.xp} XP)</div>
       <div class="visita-card"><strong>Status:</strong> ${coletados.has(r.id) ? "Bônus já coletado e registrado no Inventário." : "Bônus ainda disponível nesta região."}</div>
     </div>`;
+    const btnImg = $("ampliar-imagem");
+    if(btnImg) btnImg.onclick = () => abrirLightbox(r);
   } else if(abaVisita === "dossie"){
     const prox = REGIOES.filter(x => x.requisitoId === r.id).map(x => x.nome);
     c.innerHTML = `<div class="visita-lista">
@@ -658,7 +677,28 @@ modalVisita.addEventListener("click", e => {
   if(e.target === modalVisita) fecharModalVisita();
 });
 document.addEventListener("keydown", e => {
-  if(e.key === "Escape" && modalVisita.classList.contains("aberto")) fecharModalVisita();
+  if(e.key === "Escape"){
+    if(modalLightbox.classList.contains("aberto")) fecharLightbox();
+    else if(modalVisita.classList.contains("aberto")) fecharModalVisita();
+  }
+});
+
+
+const modalLightbox = $("modal-lightbox");
+function abrirLightbox(r){
+  if(!r || !r.imagem) return;
+  $("lightbox-titulo").textContent = r.nome;
+  $("lightbox-img").src = r.imagem;
+  $("lightbox-img").alt = `Vista ampliada de ${r.nome}`;
+  modalLightbox.classList.add("aberto");
+}
+function fecharLightbox(){
+  modalLightbox.classList.remove("aberto");
+  $("lightbox-img").src = "";
+}
+$("fechar-lightbox").onclick = fecharLightbox;
+modalLightbox.addEventListener("click", e => {
+  if(e.target === modalLightbox) fecharLightbox();
 });
 
 /* ===== G. INÍCIO ===== */
