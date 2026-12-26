@@ -211,78 +211,93 @@ aside p{margin:10px 0}
 const REGIOES = [
   // === CONTINENTE CENTRAL ===
   { id:"metropole", nome:"Grande Metrópole", setor:"Continente Central — Capital", x:52.0, y:47.0, cor:"#4fc3f7", icone:"estrela", status:"desbloqueada",
+    imagem:"assets/regioes/metropole.jpg",
     resumo:"Núcleo urbano com mais de 1 milhão de habitantes e centro político do Universo Y. A eleição de Alan (22 anos, Tribo da Natureza) rompeu séculos de tradição das tribos da Magia e Inteligência.",
     personagens:["Alan","Henry","Dhaylon"],
     bonus:{ id:"b-metropole", titulo:"Selo da Nova Era", xp:60, dica:"Ponto de partida da jornada no Continente Central." } },
 
   { id:"amazonica", nome:"Região Amazônica", setor:"Continente Central — Norte", x:44.0, y:34.0, cor:"#66bb6a", icone:"arvore", status:"bloqueada", requisitoId:"metropole",
+    imagem:"assets/regioes/amazonica.jpg",
     resumo:"Florestas encantadas, pântanos vivos e fauna mágica. Abriga o Instituto Tribal (academia protegida por barreiras) e portais antigos escondidos na mata.",
     personagens:["Henry","Lysandra","Zarek Ironclaw","Riven Stormrider","Jace Nightfire","Lior Dawnstar","Sam Frostborn","Aiden Thornblade","Dhaylon"],
     bonus:{ id:"b-amazonica", titulo:"Insígnia do Instituto Tribal", xp:75, dica:"Colete o Selo da Nova Era na Grande Metrópole." } },
 
   { id:"desertica", nome:"Região Desértica", setor:"Continente Central — Nordeste", x:61.5, y:39.0, cor:"#ffb74d", icone:"sol", status:"bloqueada", requisitoId:"metropole",
+    imagem:"assets/regioes/desertica.jpg",
     resumo:"Dunas douradas, oásis mágicos e tempestades de areia. Base de operações da Tribo da Tecnologia, que alimenta invenções com energia solar e mágica.",
     personagens:["Aiden Thornblade"],
     bonus:{ id:"b-desertica", titulo:"Núcleo Solar-Arcano", xp:80, dica:"Colete o Selo da Nova Era na Grande Metrópole." } },
 
   { id:"gelida", nome:"Região Gélida", setor:"Continente Central — Sudoeste", x:45.0, y:57.5, cor:"#90caf9", icone:"neve", status:"bloqueada", requisitoId:"metropole",
+    imagem:"assets/regioes/gelida.jpg",
     resumo:"Terra de neve eterna, cavernas cristalinas, dragões de gelo e lobos árticos. Lar de membros adaptados das tribos do Sobrenatural e da Força.",
     personagens:["Zarek Ironclaw","Lior Dawnstar"],
     bonus:{ id:"b-gelida", titulo:"Cristal Ártico", xp:80, dica:"Colete o Selo da Nova Era na Grande Metrópole." } },
 
   { id:"tropical", nome:"Região Tropical", setor:"Continente Central — Sudeste", x:61.5, y:59.0, cor:"#4db6ac", icone:"onda", status:"bloqueada", requisitoId:"metropole",
+    imagem:"assets/regioes/tropical.jpg",
     resumo:"Praias exuberantes, montanhas cobertas de mata e vilas mágicas que ligam o continente à Ilha Independente.",
     personagens:["Alan","Riven Stormrider"],
     bonus:{ id:"b-tropical", titulo:"Canto dos Elementos", xp:70, dica:"Colete o Selo da Nova Era na Grande Metrópole." } },
 
   // === AS 7 ILHAS TRIBAIS + ILHA INDEPENDENTE ===
   { id:"tribo-inteligencia", nome:"Tribo da Inteligência", setor:"Ilha Tribal — Norte", x:66.0, y:12.0, cor:"#64b5f6", icone:"alvo", status:"bloqueada", requisitoId:"amazonica",
+    imagem:"assets/regioes/tribo-inteligencia.jpg",
     resumo:"Ilha flutuante no céu conectada por portais, repleta de bibliotecas e laboratórios gigantes.",
     personagens:["Sam Frostborn"],
     bonus:{ id:"b-int", titulo:"Tomo de Sam Frostborn", xp:100, dica:"Colete a Insígnia do Instituto Tribal na Região Amazônica." } },
 
   { id:"tribo-magia", nome:"Tribo da Magia", setor:"Ilha Tribal — Nordeste", x:83.5, y:27.5, cor:"#ba68c8", icone:"brilho", status:"bloqueada", requisitoId:"amazonica",
+    imagem:"assets/regioes/tribo-magia.jpg",
     resumo:"Florestas encantadas e lagos luminosos governados por um círculo de magos anciões.",
     personagens:["Jace Nightfire","Lysandra"],
     bonus:{ id:"b-magia", titulo:"Runa Viva", xp:100, dica:"Colete a Insígnia do Instituto Tribal na Região Amazônica." } },
 
   { id:"tribo-sobrenatural", nome:"Tribo do Sobrenatural", setor:"Ilha Tribal — Sul", x:57.8, y:89.1, cor:"#9575cd", icone:"cristal", status:"bloqueada", requisitoId:"desertica",
+    imagem:"assets/regioes/tribo-sobrenatural.jpg",
     resumo:"Envolta em neblina eterna, onde vampiros, lobisomens e metamorfos coexistem em uma cidade de cristal escuro.",
     personagens:["Lior Dawnstar"],
     bonus:{ id:"b-sob", titulo:"Fragmento de Cristal Escuro", xp:110, dica:"Obtenha o Núcleo Solar-Arcano na Região Desértica." } },
 
   { id:"tribo-forca", nome:"Tribo da Força", setor:"Ilha Tribal — Leste", x:88.0, y:53.0, cor:"#e57373", icone:"chama", status:"bloqueada", requisitoId:"desertica",
+    imagem:"assets/regioes/tribo-forca.jpg",
     resumo:"Ilha montanhosa com fortalezas e campos de treinamento, governada por um conselho de guerreiros.",
     personagens:["Zarek Ironclaw"],
     bonus:{ id:"b-forca", titulo:"Brasão de Ferro", xp:110, dica:"Obtenha o Núcleo Solar-Arcano na Região Desértica." } },
 
   { id:"tribo-dragao", nome:"Descendentes do Dragão", setor:"Ilha Tribal — Sudeste", x:81.5, y:80.5, cor:"#ff8a65", icone:"dragao", status:"bloqueada", requisitoId:"tropical",
+    imagem:"assets/regioes/tribo-dragao.jpg",
     resumo:"A ilha mais antiga e misteriosa, lar dos descendentes diretos de Yin e Yang. Guarda ruínas sobre os dragões laranja e azul.",
     personagens:["Dhaylon","Yalanah","Logan","Jhondaryn"],
     bonus:{ id:"b-dragao", titulo:"Marca dos Dragões", xp:160, dica:"Colete o Canto dos Elementos na Região Tropical." } },
 
   { id:"ilha-indep", nome:"Ilha Independente", setor:"Ilha — Leste (Democracia Direta)", x:67.5, y:62.5, cor:"#81c784", icone:"onda", status:"bloqueada", requisitoId:"tropical",
+    imagem:"assets/regioes/ilha-indep.jpg",
     resumo:"Mais de 200 mil habitantes sob democracia direta. Famosa pela música, dança e festivais que celebram a conexão com o Cosmo.",
     personagens:["Alan","Thael"],
     bonus:{ id:"b-indep", titulo:"Partitura do Cosmo", xp:95, dica:"Colete o Canto dos Elementos na Região Tropical." } },
 
   { id:"tribo-natureza", nome:"Tribo da Natureza", setor:"Ilha Tribal — Sudoeste", x:30.5, y:81.0, cor:"#81c784", icone:"folha", status:"bloqueada", requisitoId:"gelida",
+    imagem:"assets/regioes/tribo-natureza.jpg",
     resumo:"Florestas tropicais e cachoeiras. Terra natal de Alan, com conexão profunda aos elementos naturais.",
     personagens:["Alan","Riven Stormrider"],
     bonus:{ id:"b-nat", titulo:"Semente Ancestral", xp:100, dica:"Obtenha o Cristal Ártico na Região Gélida." } },
 
   { id:"tribo-tecnologia", nome:"Tribo da Tecnologia", setor:"Ilha Tribal — Oeste", x:17.5, y:62.0, cor:"#4dd0e1", icone:"engrenagem", status:"bloqueada", requisitoId:"gelida",
+    imagem:"assets/regioes/tribo-tecnologia.jpg",
     resumo:"Luzes neon, torres que capturam energia mágica e robôs arcanos circulando pelas ruas.",
     personagens:["Aiden Thornblade"],
     bonus:{ id:"b-tec", titulo:"Circuito Arcano", xp:110, dica:"Obtenha o Cristal Ártico na Região Gélida." } },
 
   // === EXTREMOS SECRETOS ===
   { id:"cont-vulcanico", nome:"Continente Vulcânico", setor:"Extremo Norte", x:48.0, y:3.5, cor:"#ff7043", icone:"vulcao", status:"secreta", requisitoId:"tribo-magia",
+    imagem:"assets/regioes/cont-vulcanico.jpg",
     resumo:"Vulcões ativos, rios de lava e magia volátil. Refúgio de exilados e lar de segredos sobre o Vazio.",
     personagens:["Thael"],
     bonus:{ id:"b-vulc", titulo:"Espiral do Vazio", xp:180, dica:"A Runa Viva da Tribo da Magia estabiliza a travessia." } },
 
   { id:"cont-gelido", nome:"Continente Gélido", setor:"Extremo Sul", x:7.5, y:92.0, cor:"#b3e5fc", icone:"neve", status:"secreta", requisitoId:"tribo-dragao",
+    imagem:"assets/regioes/cont-gelido.jpg",
     resumo:"Totalmente congelado e habitado por seres antigos. Esconde pistas sobre a origem das Sombras.",
     personagens:["Henry","Dhaylon","Thael"],
     bonus:{ id:"b-cgel", titulo:"Eco das Sombras", xp:200, dica:"Apenas a Marca dos Dragões abre o caminho para o Extremo Sul." } }
